@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 20px; background: #f4f6f8; }
+        h1 { color: #2c3e50; }
+        #chat { background: white; border-radius: 10px; padding: 15px; height: 400px; overflow-y: auto; margin-bottom: 15px; }
+        .msg { padding: 10px 14px; margin: 8px 0; border-radius: 10px; max-width: 80%; white-space: pre-wrap; line-height: 1.5; }
+        .user { background: #2c3e50; color: white; margin-left: auto; }
+        .bot { background: #e8ecf0; color: #222; }
+        #row { display: flex; gap: 10px; align-items: center; }
+        #text { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+        button { background: #2c3e50; color: white; padding: 12px 22px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        #attach { background: #e8ecf0; color: #222; padding: 12px 14px; }
+        #fileinfo { font-size: 14px; color: #555; margin-bottom: 8px; min-height: 18px; }
+    </style>
+</head>
+<body>
+    {% csrf_token %}
+    <h1>AI Chat</h1>
+    <div id="chat"></div>
+    <div id="fileinfo"></div>
+    <div id="row">
+        <button id="attach" onclick="document.getElementById('file').click()">📎</button>
+        <input id="file" type="file" accept=".pdf,.txt,.jpg,.jpeg,.png" style="display:none">
+        <input id="text" type="text" placeholder="Kuch bhi poocho..." autofocus>
+        <button onclick="send()">Send</button>
+    </div>
+    <script>
+        const chat = document.getElementById("chat");
+        const box = document.getElementById("text");
+        const fileInput = document.getElementById("file");
+        const fileInfo = document.getElementById("fileinfo");
+        const token = document.querySelector("[name=csrfmiddlewaretoken]").value;
+        let chatHistory = [];
+
+        fileInput.addEventListener("change", function () {
+            fileInfo.textContent = fileInput.files.length ? "Attached: " + fileInput.files[0].name : "";
+        });
+
+        function add(text, who) {
+            const d = document.createElement("div");
+            d.className = "msg " + who;
+            d.textContent = text;
+            d.textContent=text.replace(/\*\*/g,"");
+            chat.appendChild(d);
+            chat.scrollTop = chat.scrollHeight;
+            return d;
+        }
+
+        async function send() {
+            const message = box.value.trim();
+            const file = fileInput.files[0];
+            if (!message && !file) return;
+            add((file ? "📎 " + file.name + "\n" : "") + message, "user");
+            const form = new FormData();
+            form.append("message", message);
+            if (file) form.append("file", file);
+            form.append("history", JSON.stringify(chatHistory));
+            box.value = "";
+            fileInput.value = "";
+            fileInfo.textContent = "";
+            const wait = add("Soch raha hu...", "bot");
+            try {
+                const res = await fetch("/api/chat/", {
+                    method: "POST",
+                    headers: { "X-CSRFToken": token },
+                    body: form,
+                });
+                const data = await res.json();
+                wait.textContent = data.reply;
+                chatHistory.push({ role: "user", content: message });
+                chatHistory.push({ role: "assistant", content: data.reply });
+            } catch (err) {
+                wait.textContent = "Error: " + err;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        box.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") send();
+        });
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        h1 { color: #2c3e50; }
+        .box { background: #f4f6f8; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .found { color: green; }
+        .missing { color: red; }
+        .review { white-space: pre-wrap; line-height: 1.5; }
+        button { background: #2c3e50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>AI Resume Analyzer</h1>
+    <div class="box">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <p>Upload your resume (PDF):</p>
+            <input type="file" name="resume" accept=".pdf" required>
+            <br><br>
+            <button type="submit">Analyze</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="box">
+        <h2>Score: {{ result.score }}/{{ result.total }}</h2>
+        <p class="found">Found: {{ result.found|join:", " }}</p>
+        <p class="missing">Missing: {{ result.missing|join:", " }}</p>
+    </div>
+    <div class="box">
+        <h2>AI Review</h2>
+        <div class="review">{{ result.review }}</div>
+    </div>
+    {% endif %}
+</body>
+</html>
