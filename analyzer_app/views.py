@@ -1,7 +1,7 @@
 import base64
 import json
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render,redirect
 from pypdf import PdfReader
 
 from ai_helper import review_resume,chat_reply,image_reply
@@ -16,6 +16,7 @@ def home(request):
         raw_text = ""
         for page in reader.pages:
             raw_text += page.extract_text() or ""
+        request.session["resume_text"]=raw_text[:12000]
         text = raw_text.lower()
         found = [k for k in JOB_KEYWORDS if k in text]
         missing = [k for k in JOB_KEYWORDS if k not in text]
@@ -29,11 +30,14 @@ def home(request):
             "score": len(found),
             "total": len(JOB_KEYWORDS),
             "review": review,
+            
         }
+        request.session["result"] = result
+        return redirect("/chat/")
     return render(request, "home.html", {"result": result})
 
 def chat_page(request):
-    return render(request, "chat.html")
+    return render(request, "chat.html",{"result":request.session.get("result")})
 
 
 def chat_api(request):
@@ -64,6 +68,9 @@ def chat_api(request):
     full_message = message
     if file_text:
         full_message = message + "\n\nAttached file content:\n" + file_text[:12000]
+    resume = request.session.get("resume_text", "")
+    if resume:
+        full_message = "My resume:\n" + resume + "\n\nMy question: " + full_message
     try:
         history = json.loads(request.POST.get("history", "[]"))
         if image_b64:
