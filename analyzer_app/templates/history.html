@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>History - AI Resume Analyzer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#0b1120;color:#e2e8f0;min-height:100vh;padding:40px 20px}
+.wrap{max-width:760px;margin:0 auto}
+a.back{color:#38bdf8;text-decoration:none;font-size:13.5px}
+h1{font-size:26px;color:#f8fafc;margin:14px 0 4px}
+p.sub{color:#7d8ba3;font-size:13.5px;margin-bottom:24px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:block;background:#0e1729;border:1px solid #1e2f4a;border-radius:14px;padding:16px 18px;text-decoration:none;transition:.15s}
+.item:hover{border-color:#38bdf8;background:#101c33;transform:translateY(-1px)}
+.t{color:#f1f5f9;font-size:15px;font-weight:600;margin-bottom:5px}
+.d{color:#7d8ba3;font-size:12.5px}
+.empty{background:#0e1729;border:1px dashed #1e2f4a;border-radius:14px;padding:28px;text-align:center;color:#7d8ba3;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/chat/">← Back to chat</a>
+<h1>History</h1>
+<p class="sub">{{ chats|length }} saved chat{{ chats|length|pluralize }}</p>
+<div class="list">
+{% for c in chats %}
+<a class="item" href="/chat/{{ c.id }}/">
+<div class="t">{{ c.title }}</div>
+<div class="d">{{ c.created_at|date:"d M Y, h:i A" }} · {{ c.messages.count }} messages</div>
+</a>
+{% empty %}
+<div class="empty">No chats saved yet. Go to chat and ask something.</div>
+{% endfor %}
+</div>
+</div>
+</body>
+</html>
